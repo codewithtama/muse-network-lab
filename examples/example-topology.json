@@ -1,0 +1,13 @@
+{
+  "devices": [
+    {"name":"R1","type":"router","x":450,"y":120,"config":["hostname R1","interface GigabitEthernet0/0","ip address 192.168.10.1 255.255.255.0","no shutdown"]},
+    {"name":"S1","type":"switch","x":450,"y":320,"config":["hostname S1"]},
+    {"name":"PC1","type":"pc","x":250,"y":520,"ip":"192.168.10.10","subnet":"255.255.255.0","gateway":"192.168.10.1"},
+    {"name":"PC2","type":"pc","x":650,"y":520,"ip":"192.168.10.11","subnet":"255.255.255.0","gateway":"192.168.10.1"}
+  ],
+  "links": [
+    {"a":"R1","a_port":"GigabitEthernet0/0","b":"S1","b_port":"FastEthernet0/1"},
+    {"a":"S1","a_port":"FastEthernet0/2","b":"PC1","b_port":"FastEthernet0"},
+    {"a":"S1","a_port":"FastEthernet0/3","b":"PC2","b_port":"FastEthernet0"}
+  ]
+}

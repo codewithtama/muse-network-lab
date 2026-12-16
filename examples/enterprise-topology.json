@@ -1,0 +1,801 @@
+{
+  "devices": [
+    {
+      "name": "INTERNET",
+      "model": "Cloud-PT",
+      "x": 450,
+      "y": 70
+    },
+    {
+      "name": "RB-1-AKTIF",
+      "model": "2911",
+      "x": 300,
+      "y": 230,
+      "config": [
+        "hostname RB-1-AKTIF",
+        "interface GigabitEthernet0/0",
+        "description ISP-1",
+        "ip address 203.0.113.1 255.255.255.252",
+        "no shutdown",
+        "interface GigabitEthernet0/1",
+        "description LAN-KE-FORTIGATE",
+        "ip address 203.0.113.8 255.255.255.0",
+        "standby 1 ip 203.0.113.10",
+        "standby 1 priority 110",
+        "standby 1 preempt",
+        "no shutdown",
+        "ip route 0.0.0.0 0.0.0.0 203.0.113.2",
+        "ip route 10.10.0.0 255.255.0.0 203.0.113.11"
+      ]
+    },
+    {
+      "name": "RB-2-STANDBY",
+      "model": "2911",
+      "x": 600,
+      "y": 230,
+      "config": [
+        "hostname RB-2-STANDBY",
+        "interface GigabitEthernet0/0",
+        "description ISP-2",
+        "ip address 203.0.113.5 255.255.255.252",
+        "no shutdown",
+        "interface GigabitEthernet0/1",
+        "description LAN-KE-FORTIGATE",
+        "ip address 203.0.113.9 255.255.255.0",
+        "standby 1 ip 203.0.113.10",
+        "standby 1 priority 100",
+        "standby 1 preempt",
+        "no shutdown",
+        "ip route 0.0.0.0 0.0.0.0 203.0.113.6",
+        "ip route 10.10.0.0 255.255.0.0 203.0.113.11"
+      ]
+    },
+    {
+      "name": "WAN-SW",
+      "model": "2960-24TT",
+      "x": 450,
+      "y": 390,
+      "config": [
+        "hostname WAN-SW"
+      ]
+    },
+    {
+      "name": "FORTIGATE-FG100F",
+      "model": "5505",
+      "x": 760,
+      "y": 390,
+      "config": [
+        "hostname FORTIGATE-FG100F",
+        "interface Ethernet0/0",
+        "nameif outside",
+        "security-level 0",
+        "ip address 203.0.113.11 255.255.255.0",
+        "no shutdown",
+        "interface Ethernet0/1",
+        "nameif inside",
+        "security-level 100",
+        "ip address 10.10.10.1 255.255.255.0",
+        "no shutdown",
+        "route outside 0.0.0.0 0.0.0.0 203.0.113.10",
+        "route inside 10.10.0.0 255.255.0.0 10.10.10.2"
+      ]
+    },
+    {
+      "name": "CORE-SWITCH-3560",
+      "model": "3560-24PS",
+      "x": 760,
+      "y": 620,
+      "config": [
+        "hostname CORE-SWITCH",
+        "ip routing",
+        "vlan 10",
+        "name DMZ",
+        "vlan 20",
+        "name INFRA-SERVER",
+        "vlan 30",
+        "name ADMINISTRASI",
+        "vlan 40",
+        "name DOSEN",
+        "vlan 50",
+        "name MAHASISWA",
+        "vlan 60",
+        "name STAFF",
+        "vlan 70",
+        "name GUEST",
+        "vlan 80",
+        "name CCTV",
+        "vlan 99",
+        "name MANAGEMENT",
+        "interface Vlan10",
+        "ip address 10.10.10.2 255.255.255.0",
+        "no shutdown",
+        "interface Vlan20",
+        "ip address 10.10.20.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan30",
+        "ip address 10.10.30.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan40",
+        "ip address 10.10.40.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan50",
+        "ip address 10.10.50.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan60",
+        "ip address 10.10.60.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan70",
+        "ip address 10.10.70.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan80",
+        "ip address 10.10.80.1 255.255.255.0",
+        "no shutdown",
+        "interface Vlan99",
+        "ip address 10.10.99.1 255.255.255.0",
+        "no shutdown",
+        "interface GigabitEthernet0/1",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/2",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/3",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/4",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/5",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/6",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/7",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/8",
+        "switchport trunk encapsulation dot1q",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30,40,50,60,70,80,99",
+        "no shutdown",
+        "interface GigabitEthernet0/9",
+        "description KE-FORTIGATE-LAN",
+        "switchport mode access",
+        "switchport access vlan 10",
+        "no shutdown",
+        "ip route 0.0.0.0 0.0.0.0 10.10.10.1"
+      ]
+    },
+    {
+      "name": "DMZ-SW",
+      "model": "2960-24TT",
+      "x": 250,
+      "y": 620,
+      "config": [
+        "hostname DMZ-SW",
+        "vlan 10",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 10",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 10",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 10",
+        "interface FastEthernet0/5",
+        "switchport mode access",
+        "switchport access vlan 10"
+      ]
+    },
+    {
+      "name": "DNS-SERVER",
+      "model": "Server-PT",
+      "x": 25,
+      "y": 430,
+      "ip": "10.10.10.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.10.1"
+    },
+    {
+      "name": "WEB-SERVER",
+      "model": "Server-PT",
+      "x": 175,
+      "y": 430,
+      "ip": "10.10.10.20",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.10.1"
+    },
+    {
+      "name": "FTP-SERVER",
+      "model": "Server-PT",
+      "x": 325,
+      "y": 430,
+      "ip": "10.10.10.30",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.10.1"
+    },
+    {
+      "name": "MAIL-SERVER",
+      "model": "Server-PT",
+      "x": 475,
+      "y": 430,
+      "ip": "10.10.10.40",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.10.1"
+    },
+    {
+      "name": "INFRA-SW",
+      "model": "2960-24TT",
+      "x": 1120,
+      "y": 620,
+      "config": [
+        "hostname INFRA-SW",
+        "vlan 20",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 20",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 20",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 20"
+      ]
+    },
+    {
+      "name": "PROXY-SERVER",
+      "model": "Server-PT",
+      "x": 1045,
+      "y": 430,
+      "ip": "10.10.20.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.20.1"
+    },
+    {
+      "name": "RADIUS-SERVER",
+      "model": "Server-PT",
+      "x": 1195,
+      "y": 430,
+      "ip": "10.10.20.20",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.20.1"
+    },
+    {
+      "name": "SW-ADMINISTRASI",
+      "model": "2960-24TT",
+      "x": 180,
+      "y": 900,
+      "config": [
+        "hostname SW-ADMINISTRASI",
+        "vlan 30",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 30",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 30",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 30",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 30"
+      ]
+    },
+    {
+      "name": "PC-ADMINISTRASI-1",
+      "model": "PC-PT",
+      "x": 100,
+      "y": 1090,
+      "ip": "10.10.30.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.30.1"
+    },
+    {
+      "name": "PC-ADMINISTRASI-2",
+      "model": "PC-PT",
+      "x": 180,
+      "y": 1090,
+      "ip": "10.10.30.11",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.30.1"
+    },
+    {
+      "name": "LAPTOP-ADMINISTRASI",
+      "model": "Laptop-PT",
+      "x": 260,
+      "y": 1090,
+      "ip": "10.10.30.12",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.30.1"
+    },
+    {
+      "name": "SW-DOSEN",
+      "model": "2960-24TT",
+      "x": 430,
+      "y": 900,
+      "config": [
+        "hostname SW-DOSEN",
+        "vlan 40",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 40",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 40",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 40",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 40"
+      ]
+    },
+    {
+      "name": "PC-DOSEN-1",
+      "model": "PC-PT",
+      "x": 350,
+      "y": 1090,
+      "ip": "10.10.40.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.40.1"
+    },
+    {
+      "name": "PC-DOSEN-2",
+      "model": "PC-PT",
+      "x": 430,
+      "y": 1090,
+      "ip": "10.10.40.11",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.40.1"
+    },
+    {
+      "name": "LAPTOP-DOSEN",
+      "model": "Laptop-PT",
+      "x": 510,
+      "y": 1090,
+      "ip": "10.10.40.12",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.40.1"
+    },
+    {
+      "name": "SW-MAHASISWA",
+      "model": "2960-24TT",
+      "x": 680,
+      "y": 900,
+      "config": [
+        "hostname SW-MAHASISWA",
+        "vlan 50",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 50",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 50",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 50",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 50"
+      ]
+    },
+    {
+      "name": "PC-MAHASISWA-1",
+      "model": "PC-PT",
+      "x": 600,
+      "y": 1090,
+      "ip": "10.10.50.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.50.1"
+    },
+    {
+      "name": "PC-MAHASISWA-2",
+      "model": "PC-PT",
+      "x": 680,
+      "y": 1090,
+      "ip": "10.10.50.11",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.50.1"
+    },
+    {
+      "name": "LAPTOP-MAHASISWA",
+      "model": "Laptop-PT",
+      "x": 760,
+      "y": 1090,
+      "ip": "10.10.50.12",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.50.1"
+    },
+    {
+      "name": "SW-STAFF",
+      "model": "2960-24TT",
+      "x": 930,
+      "y": 900,
+      "config": [
+        "hostname SW-STAFF",
+        "vlan 60",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 60",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 60",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 60",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 60"
+      ]
+    },
+    {
+      "name": "PC-STAFF-1",
+      "model": "PC-PT",
+      "x": 850,
+      "y": 1090,
+      "ip": "10.10.60.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.60.1"
+    },
+    {
+      "name": "PC-STAFF-2",
+      "model": "PC-PT",
+      "x": 930,
+      "y": 1090,
+      "ip": "10.10.60.11",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.60.1"
+    },
+    {
+      "name": "LAPTOP-STAFF",
+      "model": "Laptop-PT",
+      "x": 1010,
+      "y": 1090,
+      "ip": "10.10.60.12",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.60.1"
+    },
+    {
+      "name": "SW-GUEST",
+      "model": "2960-24TT",
+      "x": 1180,
+      "y": 900,
+      "config": [
+        "hostname SW-GUEST",
+        "vlan 70",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 70",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 70",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 70",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 70"
+      ]
+    },
+    {
+      "name": "PC-GUEST-1",
+      "model": "PC-PT",
+      "x": 1100,
+      "y": 1090,
+      "ip": "10.10.70.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.70.1"
+    },
+    {
+      "name": "PC-GUEST-2",
+      "model": "PC-PT",
+      "x": 1180,
+      "y": 1090,
+      "ip": "10.10.70.11",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.70.1"
+    },
+    {
+      "name": "IP-PHONE-GUEST",
+      "model": "7960",
+      "x": 1260,
+      "y": 1090,
+      "ip": "10.10.70.12",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.70.1"
+    },
+    {
+      "name": "SW-CCTV",
+      "model": "2960-24TT",
+      "x": 1430,
+      "y": 900,
+      "config": [
+        "hostname SW-CCTV",
+        "vlan 80",
+        "interface FastEthernet0/1",
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 80",
+        "interface FastEthernet0/2",
+        "switchport mode access",
+        "switchport access vlan 80",
+        "interface FastEthernet0/3",
+        "switchport mode access",
+        "switchport access vlan 80",
+        "interface FastEthernet0/4",
+        "switchport mode access",
+        "switchport access vlan 80"
+      ]
+    },
+    {
+      "name": "IP-CAMERA-1",
+      "model": "PC-PT",
+      "x": 1350,
+      "y": 1090,
+      "ip": "10.10.80.10",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.80.1"
+    },
+    {
+      "name": "IP-CAMERA-2",
+      "model": "PC-PT",
+      "x": 1430,
+      "y": 1090,
+      "ip": "10.10.80.11",
+      "subnet": "255.255.255.0",
+      "gateway": "10.10.80.1"
+    },
+    {
+      "name": "REMOTE-USER-VPN",
+      "model": "Laptop-PT",
+      "x": 1550,
+      "y": 900,
+      "ip": "172.16.10.10",
+      "subnet": "255.255.255.0",
+      "gateway": "172.16.10.1"
+    }
+  ],
+  "links": [
+    {
+      "a": "INTERNET",
+      "a_port": "Ethernet0",
+      "b": "RB-1-AKTIF",
+      "b_port": "GigabitEthernet0/0"
+    },
+    {
+      "a": "INTERNET",
+      "a_port": "Ethernet1",
+      "b": "RB-2-STANDBY",
+      "b_port": "GigabitEthernet0/0"
+    },
+    {
+      "a": "RB-1-AKTIF",
+      "a_port": "GigabitEthernet0/1",
+      "b": "WAN-SW",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "RB-2-STANDBY",
+      "a_port": "GigabitEthernet0/1",
+      "b": "WAN-SW",
+      "b_port": "FastEthernet0/2"
+    },
+    {
+      "a": "WAN-SW",
+      "a_port": "FastEthernet0/3",
+      "b": "FORTIGATE-FG100F",
+      "b_port": "Ethernet0/0"
+    },
+    {
+      "a": "FORTIGATE-FG100F",
+      "a_port": "Ethernet0/1",
+      "b": "CORE-SWITCH-3560",
+      "b_port": "GigabitEthernet0/9"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/1",
+      "b": "DMZ-SW",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "DMZ-SW",
+      "a_port": "FastEthernet0/2",
+      "b": "DNS-SERVER",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "DMZ-SW",
+      "a_port": "FastEthernet0/3",
+      "b": "WEB-SERVER",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "DMZ-SW",
+      "a_port": "FastEthernet0/4",
+      "b": "FTP-SERVER",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "DMZ-SW",
+      "a_port": "FastEthernet0/5",
+      "b": "MAIL-SERVER",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/2",
+      "b": "INFRA-SW",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "INFRA-SW",
+      "a_port": "FastEthernet0/2",
+      "b": "PROXY-SERVER",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "INFRA-SW",
+      "a_port": "FastEthernet0/3",
+      "b": "RADIUS-SERVER",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/3",
+      "b": "SW-ADMINISTRASI",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "SW-ADMINISTRASI",
+      "a_port": "FastEthernet0/2",
+      "b": "PC-ADMINISTRASI-1",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-ADMINISTRASI",
+      "a_port": "FastEthernet0/3",
+      "b": "PC-ADMINISTRASI-2",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-ADMINISTRASI",
+      "a_port": "FastEthernet0/4",
+      "b": "LAPTOP-ADMINISTRASI",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/4",
+      "b": "SW-DOSEN",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "SW-DOSEN",
+      "a_port": "FastEthernet0/2",
+      "b": "PC-DOSEN-1",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-DOSEN",
+      "a_port": "FastEthernet0/3",
+      "b": "PC-DOSEN-2",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-DOSEN",
+      "a_port": "FastEthernet0/4",
+      "b": "LAPTOP-DOSEN",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/5",
+      "b": "SW-MAHASISWA",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "SW-MAHASISWA",
+      "a_port": "FastEthernet0/2",
+      "b": "PC-MAHASISWA-1",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-MAHASISWA",
+      "a_port": "FastEthernet0/3",
+      "b": "PC-MAHASISWA-2",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-MAHASISWA",
+      "a_port": "FastEthernet0/4",
+      "b": "LAPTOP-MAHASISWA",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/6",
+      "b": "SW-STAFF",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "SW-STAFF",
+      "a_port": "FastEthernet0/2",
+      "b": "PC-STAFF-1",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-STAFF",
+      "a_port": "FastEthernet0/3",
+      "b": "PC-STAFF-2",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-STAFF",
+      "a_port": "FastEthernet0/4",
+      "b": "LAPTOP-STAFF",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/7",
+      "b": "SW-GUEST",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "SW-GUEST",
+      "a_port": "FastEthernet0/2",
+      "b": "PC-GUEST-1",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-GUEST",
+      "a_port": "FastEthernet0/3",
+      "b": "PC-GUEST-2",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-GUEST",
+      "a_port": "FastEthernet0/4",
+      "b": "IP-PHONE-GUEST",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "CORE-SWITCH-3560",
+      "a_port": "GigabitEthernet0/8",
+      "b": "SW-CCTV",
+      "b_port": "FastEthernet0/1"
+    },
+    {
+      "a": "SW-CCTV",
+      "a_port": "FastEthernet0/2",
+      "b": "IP-CAMERA-1",
+      "b_port": "FastEthernet0"
+    },
+    {
+      "a": "SW-CCTV",
+      "a_port": "FastEthernet0/3",
+      "b": "IP-CAMERA-2",
+      "b_port": "FastEthernet0"
+    }
+  ]
+}

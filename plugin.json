@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "muse-network-lab",
+  "displayName": "Muse Network Lab",
+  "version": "2.0.0",
+  "description": "Enterprise-grade Cisco Packet Tracer automation with validation, security analysis, reports, diagrams, and optional Muse model access.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Buatkan topologi Packet Tracer dari gambar dan arahan ini",
+    "Periksa spesifikasi topologi ini lalu buat file .pkt",
+    "Tanyakan ke Muse cara memperbaiki konfigurasi VLAN ini"
+  ],
+  "author": {
+    "name": "codewithtama",
+    "url": "https://github.com/codewithtama"
+  },
+  "license": "MIT",
+  "keywords": [
+    "packet-tracer",
+    "cisco",
+    "enterprise-network",
+    "network-automation",
+    "mcp",
+    "muse"
+  ],
+  "repository": "https://github.com/codewithtama/muse-network-lab",
+  "homepage": "https://github.com/codewithtama/muse-network-lab"
+}

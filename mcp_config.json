@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "network-lab": {
+      "command": "python3",
+      "args": ["${PLUGIN_ROOT}/scripts/mcp_server.py"],
+      "env": {
+        "PLUGIN_DATA": "${PLUGIN_DATA}",
+        "MODEL_API_KEY": "${MODEL_API_KEY}"
+      }
+    }
+  }
+}
