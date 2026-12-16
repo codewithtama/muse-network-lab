@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.0
+- REST `/api/build` bundle with downloadable .pkt, report, SVG, Draw.io, and configs.
+
 ## 3.1.1
 - Docker and VPS deployment files for the REST bridge.
 
