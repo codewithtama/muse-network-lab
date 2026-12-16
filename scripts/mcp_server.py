@@ -3,7 +3,7 @@
 import json, os, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from network_lab import validate as enterprise_validate, analyze, report_markdown, render_svg, audit_file
+from network_lab import validate as enterprise_validate, analyze, report_markdown, render_svg, audit_file, ping_matrix, ping_matrix_markdown, service_template, routing_template, acl_template, nat_template, redundant_core_template, export_configs, render_drawio
 
 ALIASES={"router":"2911","switch":"2960-24TT","pc":"PC-PT","server":"Server-PT","laptop":"Laptop-PT","hub":"Hub-PT"}
 TOOLS=[
@@ -15,6 +15,14 @@ TOOLS=[
  {"name":"generate_topology_report","description":"Generate a Markdown enterprise network report and optionally save it.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"title":{"type":"string"},"output_path":{"type":"string"}},"required":["spec"]}},
  {"name":"render_topology_svg","description":"Render a topology diagram as SVG and optionally save it.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"title":{"type":"string"},"output_path":{"type":"string"}},"required":["spec"]}},
  {"name":"audit_packet_tracer","description":"Audit a generated Packet Tracer file: size, extension, and SHA-256.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}},
+ {"name":"generate_ping_matrix","description":"Generate a full ping test matrix for all addressed devices.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"output_path":{"type":"string"}},"required":["spec"]}},
+ {"name":"generate_service_template","description":"Generate DHCP config or Packet Tracer service setup steps for DNS/Web/FTP/Mail/Proxy/RADIUS.","inputSchema":{"type":"object","properties":{"service":{"type":"string"},"options":{"type":"object"}},"required":["service"]}},
+ {"name":"generate_routing_template","description":"Generate static/RIP/OSPF/EIGRP/BGP routing configuration.","inputSchema":{"type":"object","properties":{"protocol":{"type":"string"},"options":{"type":"object"}},"required":["protocol"]}},
+ {"name":"generate_acl_template","description":"Generate an extended ACL.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"rules":{"type":"array"}}}},
+ {"name":"generate_nat_template","description":"Generate PAT/NAT overload configuration.","inputSchema":{"type":"object","properties":{"options":{"type":"object"}}}},
+ {"name":"generate_redundant_core","description":"Generate dual-core HSRP, STP, and EtherChannel configuration.","inputSchema":{"type":"object","properties":{"options":{"type":"object"}}}},
+ {"name":"export_device_configs","description":"Export per-device configuration text, optionally to a folder.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"output_dir":{"type":"string"}},"required":["spec"]}},
+ {"name":"render_topology_drawio","description":"Render a diagrams.net Draw.io topology file.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"title":{"type":"string"},"output_path":{"type":"string"}},"required":["spec"]}},
  {"name":"build_packet_tracer","description":"Build a Cisco Packet Tracer .pkt file from a JSON topology spec with devices and links.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"output_path":{"type":"string"}},"required":["spec","output_path"]}},
 ]
 
@@ -81,6 +89,28 @@ def call_tool(name,args):
             return {"output_path":str(out),"bytes":len(text.encode())}
         return {"svg":text}
     if name=="audit_packet_tracer": return audit_file(args["path"])
+    if name=="generate_ping_matrix":
+        text=ping_matrix_markdown(args["spec"])
+        if args.get("output_path"):
+            out=Path(args["output_path"]).expanduser();out.parent.mkdir(parents=True,exist_ok=True);out.write_text(text);return {"output_path":str(out),"tests":ping_matrix(args["spec"])["count"]}
+        return ping_matrix(args["spec"])
+    if name=="generate_service_template": return service_template(args["service"],args.get("options"))
+    if name=="generate_routing_template": return routing_template(args["protocol"],args.get("options"))
+    if name=="generate_acl_template": return acl_template(args.get("name","BLOCK-GUEST"),args.get("rules"))
+    if name=="generate_nat_template": return nat_template(args.get("options"))
+    if name=="generate_redundant_core": return redundant_core_template(args.get("options"))
+    if name=="export_device_configs":
+        configs=export_configs(args["spec"])
+        if args.get("output_dir"):
+            out=Path(args["output_dir"]).expanduser();out.mkdir(parents=True,exist_ok=True)
+            for n,t in configs.items(): (out/f"{n}.txt").write_text(t)
+            return {"output_dir":str(out),"files":len(configs)}
+        return {"configs":configs}
+    if name=="render_topology_drawio":
+        text=render_drawio(args["spec"],args.get("title","Network Topology"))
+        if args.get("output_path"):
+            out=Path(args["output_path"]).expanduser();out.parent.mkdir(parents=True,exist_ok=True);out.write_text(text);return {"output_path":str(out),"bytes":len(text.encode())}
+        return {"drawio":text}
     if name=="build_packet_tracer":
         check=enterprise_validate(args["spec"])
         if not check["valid"]: raise ValueError("Invalid topology: "+"; ".join(check["errors"]))
@@ -97,7 +127,7 @@ def main():
         if mid is None: continue
         try:
             if method=="initialize":
-                result={"protocolVersion":msg.get("params",{}).get("protocolVersion","2025-03-26"),"capabilities":{"tools":{}},"serverInfo":{"name":"muse-network-lab","version":"2.0.0"}}
+                result={"protocolVersion":msg.get("params",{}).get("protocolVersion","2025-03-26"),"capabilities":{"tools":{}},"serverInfo":{"name":"muse-network-lab","version":"2.1.0"}}
             elif method=="ping": result={}
             elif method=="tools/list": result={"tools":TOOLS}
             elif method=="tools/call":

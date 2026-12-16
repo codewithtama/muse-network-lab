@@ -13,3 +13,12 @@ class Tests(unittest.TestCase):
   self.assertIn("Network Lab Report",report_markdown(SPEC));self.assertIn("<svg",render_svg(SPEC))
  def test_spof(self): self.assertIn("single_points_of_failure",analyze(SPEC))
 if __name__=='__main__':unittest.main()
+
+class V21Tests(unittest.TestCase):
+ def test_generators(self):
+  from network_lab import ping_matrix,routing_template,acl_template,nat_template,redundant_core_template,render_drawio,export_configs,service_template
+  self.assertEqual(ping_matrix(SPEC)["count"],0)
+  self.assertIn("router ospf",routing_template("ospf")["config"][0])
+  self.assertTrue(acl_template()["config"]);self.assertTrue(nat_template()["config"])
+  self.assertIn("core1",redundant_core_template());self.assertIn("mxfile",render_drawio(SPEC))
+  self.assertIn("R1",export_configs(SPEC));self.assertEqual(service_template("dhcp")["service"],"dhcp")

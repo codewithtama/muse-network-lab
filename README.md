@@ -272,6 +272,14 @@ agy plugin uninstall muse-network-lab
 | `render_topology_svg` | Render an SVG topology diagram |
 | `audit_packet_tracer` | Audit generated file size and SHA-256 |
 | `build_packet_tracer` | Generate a Cisco Packet Tracer `.pkt` file |
+| `generate_ping_matrix` | Generate a full ping test matrix |
+| `generate_service_template` | DHCP config and DNS/Web/FTP/Mail/Proxy/RADIUS setup steps |
+| `generate_routing_template` | Static/RIP/OSPF/EIGRP/BGP configuration |
+| `generate_acl_template` | Extended ACL configuration |
+| `generate_nat_template` | NAT/PAT overload configuration |
+| `generate_redundant_core` | Dual-core HSRP, STP, and EtherChannel design |
+| `export_device_configs` | Export one config file per device |
+| `render_topology_drawio` | Export an editable diagrams.net topology |
 
 ## Topology Spec
 
@@ -349,7 +357,7 @@ Always open the generated `.pkt`, wait for links to converge, and verify with a 
 - [ ] OSPF/EIGRP/BGP design assistants
 - [ ] Redundant core and EtherChannel generators
 - [ ] Wireless LAN and WLC templates
-- [ ] Automated ping-matrix generation
+- [x] Automated ping-matrix generation
 - [ ] Antigravity Marketplace release
 
 ## Contributing

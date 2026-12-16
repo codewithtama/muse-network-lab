@@ -120,3 +120,70 @@ def render_svg(spec,title="Network Topology"):
 def audit_file(path):
     p=Path(path).expanduser();data=p.read_bytes()
     return {"path":str(p),"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"extension":p.suffix.lower()}
+
+# --- v2.1 generators ---
+def ping_matrix(spec):
+    devices=[d for d in spec.get("devices",[]) if d.get("ip")]
+    rows=[]
+    for src in devices:
+        for dst in devices:
+            if src["name"]==dst["name"]: continue
+            rows.append({"source":src["name"],"source_ip":src["ip"],"destination":dst["name"],"destination_ip":dst["ip"],"command":f"ping {dst['ip']}","expected":"success unless ACL/firewall policy blocks it"})
+    return {"count":len(rows),"tests":rows}
+
+def ping_matrix_markdown(spec):
+    data=ping_matrix(spec)
+    lines=["# Ping Matrix","","| Source | Destination | Command | Expected |","|---|---|---|---|"]
+    for r in data["tests"]: lines.append(f"| {r['source']} ({r['source_ip']}) | {r['destination']} ({r['destination_ip']}) | `{r['command']}` | {r['expected']} |")
+    return "\n".join(lines)+"\n"
+
+def service_template(service,options=None):
+    o=options or {};s=service.lower()
+    if s=="dhcp":
+        return {"service":"dhcp","config":[f"ip dhcp excluded-address {o.get('excluded_start','192.168.1.1')} {o.get('excluded_end','192.168.1.20')}",f"ip dhcp pool {o.get('pool','LAN')}",f"network {o.get('network','192.168.1.0')} {o.get('mask','255.255.255.0')}",f"default-router {o.get('gateway','192.168.1.1')}",f"dns-server {o.get('dns','8.8.8.8')}"]}
+    if s in ("dns","web","ftp","mail","proxy","radius"):
+        return {"service":s,"packet_tracer_steps":[f"Open the {s.upper()} server","Open Services tab",f"Enable {s.upper()} service","Save configuration"],"notes":"Packet Tracer server services are configured in the GUI Services tab; use the server IP from the topology spec."}
+    raise ValueError(f"Unsupported service: {service}")
+
+def routing_template(protocol,options=None):
+    o=options or {};p=protocol.lower();nets=o.get("networks",[{"network":"192.168.1.0","wildcard":"0.0.0.255","area":0}])
+    if p=="static":
+        return {"protocol":p,"config":[f"ip route {r.get('destination','0.0.0.0')} {r.get('mask','0.0.0.0')} {r.get('next_hop','192.168.1.1')}" for r in o.get("routes",[{}])]}
+    if p=="rip":
+        return {"protocol":p,"config":["router rip","version 2","no auto-summary"]+[f"network {n['network']}" for n in nets]}
+    if p=="ospf":
+        return {"protocol":p,"config":[f"router ospf {o.get('process_id',1)}",f"router-id {o.get('router_id','1.1.1.1')}"]+[f"network {n['network']} {n.get('wildcard','0.0.0.255')} area {n.get('area',0)}" for n in nets]}
+    if p=="eigrp":
+        return {"protocol":p,"config":[f"router eigrp {o.get('as_number',100)}","no auto-summary"]+[f"network {n['network']} {n.get('wildcard','0.0.0.255')}" for n in nets]}
+    if p=="bgp":
+        cfg=[f"router bgp {o.get('local_as',65001)}"]
+        for peer in o.get("peers",[]): cfg.append(f"neighbor {peer['ip']} remote-as {peer['remote_as']}")
+        for n in nets: cfg.append(f"network {n['network']} mask {n.get('mask','255.255.255.0')}")
+        return {"protocol":p,"config":cfg}
+    raise ValueError(f"Unsupported routing protocol: {protocol}")
+
+def acl_template(name="BLOCK-GUEST",rules=None):
+    rules=rules or [{"action":"deny","protocol":"ip","source":"10.10.70.0 0.0.0.255","destination":"10.10.10.0 0.0.0.255"},{"action":"permit","protocol":"ip","source":"any","destination":"any"}]
+    return {"name":name,"config":[f"ip access-list extended {name}"]+[f"{r.get('action','permit')} {r.get('protocol','ip')} {r.get('source','any')} {r.get('destination','any')}" for r in rules]}
+
+def nat_template(options=None):
+    o=options or {}
+    return {"config":[f"ip nat inside source list {o.get('acl',1)} interface {o.get('outside_interface','GigabitEthernet0/1')} overload",f"access-list {o.get('acl',1)} permit {o.get('inside_network','192.168.1.0')} {o.get('wildcard','0.0.0.255')}"]}
+
+def redundant_core_template(options=None):
+    o=options or {};vlan=o.get("vlan",10);vip=o.get("virtual_ip","10.10.10.1")
+    return {"design":"dual core with HSRP + EtherChannel","core1":[f"interface Vlan{vlan}",f"ip address {o.get('core1_ip','10.10.10.2')} 255.255.255.0",f"standby {vlan} ip {vip}",f"standby {vlan} priority 110",f"standby {vlan} preempt","spanning-tree vlan "+str(vlan)+" root primary"],"core2":[f"interface Vlan{vlan}",f"ip address {o.get('core2_ip','10.10.10.3')} 255.255.255.0",f"standby {vlan} ip {vip}",f"standby {vlan} priority 100","spanning-tree vlan "+str(vlan)+" root secondary"],"etherchannel":["interface range GigabitEthernet0/1-2","channel-group 1 mode active","interface Port-channel1","switchport mode trunk"]}
+
+def export_configs(spec):
+    return {d["name"]:"\n".join(d.get("config") or [f"! {d['name']} has no IOS config in spec"])+"\n" for d in spec.get("devices",[])}
+
+def render_drawio(spec,title="Network Topology"):
+    cells=['<mxCell id="0"/><mxCell id="1" parent="0"/>'];ids={}
+    for i,d in enumerate(spec.get("devices",[]),start=2):
+        ids[d["name"]]=i;x=d.get("x",100+(i%6)*180);y=d.get("y",100+(i//6)*140)
+        cells.append(f'<mxCell id="{i}" value="{html.escape(str(d["name"]))}" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="140" height="60" as="geometry"/></mxCell>')
+    next_id=len(ids)+2
+    for l in spec.get("links",[]):
+        if l.get("a") in ids and l.get("b") in ids:
+            cells.append(f'<mxCell id="{next_id}" edge="1" parent="1" source="{ids[l["a"]]}" target="{ids[l["b"]]}"><mxGeometry relative="1" as="geometry"/></mxCell>');next_id+=1
+    return f'<mxfile host="app.diagrams.net"><diagram name="{html.escape(title)}"><mxGraphModel><root>{"".join(cells)}</root></mxGraphModel></diagram></mxfile>\n'
