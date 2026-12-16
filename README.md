@@ -343,6 +343,8 @@ flowchart LR
     D -. optional .-> K[Meta Model API]
 ```
 
+Flutter/mobile integration: [Flutter Integration](docs/FLUTTER_INTEGRATION.md)
+
 More detail: [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Threat Model](docs/THREAT_MODEL.md)
 
 ## Development

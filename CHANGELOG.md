@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0
+- REST bridge for Flutter/mobile clients.
+- Flutter Dart client example and integration guide.
+
 ## 3.0.0
 - VLSM subnet planner/IPAM.
 - Security hardening audit.
