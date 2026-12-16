@@ -187,3 +187,70 @@ def render_drawio(spec,title="Network Topology"):
         if l.get("a") in ids and l.get("b") in ids:
             cells.append(f'<mxCell id="{next_id}" edge="1" parent="1" source="{ids[l["a"]]}" target="{ids[l["b"]]}"><mxGeometry relative="1" as="geometry"/></mxCell>');next_id+=1
     return f'<mxfile host="app.diagrams.net"><diagram name="{html.escape(title)}"><mxGraphModel><root>{"".join(cells)}</root></mxGraphModel></diagram></mxfile>\n'
+
+# --- v3.0 intelligence ---
+def subnet_plan(base_network,requirements):
+    base=ipaddress.ip_network(base_network,strict=False);cursor=int(base.network_address);out=[]
+    for req in sorted(requirements,key=lambda r:-int(r.get("hosts",1))):
+        hosts=int(req.get("hosts",1));size=1
+        while size<hosts+2: size*=2
+        if cursor%size: cursor+=size-(cursor%size)
+        net=ipaddress.ip_network((cursor,size.bit_length()-1 and (32-(size.bit_length()-1))),strict=False) if False else ipaddress.ip_network(f"{ipaddress.ip_address(cursor)}/{32-(size.bit_length()-1)}",strict=False)
+        if net.broadcast_address not in base: raise ValueError(f"Not enough space in {base} for {req}")
+        out.append({"name":req.get("name","subnet"),"hosts_requested":hosts,"network":str(net),"gateway":str(net.network_address+1),"first_host":str(net.network_address+2),"last_host":str(net.broadcast_address-1),"broadcast":str(net.broadcast_address),"usable_hosts":net.num_addresses-2})
+        cursor=int(net.broadcast_address)+1
+    return {"base_network":str(base),"allocations":sorted(out,key=lambda x:ipaddress.ip_network(x["network"]).network_address)}
+
+def security_audit(spec):
+    findings=[]
+    for d in spec.get("devices",[]):
+        cfg="\n".join(d.get("config") or []);low=cfg.lower();name=d["name"]
+        checks=[("telnet" in low,"high","Telnet appears enabled; use SSH only."),("enable password" in low and "enable secret" not in low,"medium","Use enable secret instead of enable password."),("snmp-server community public" in low,"high","SNMP public community detected."),("ip http server" in low and "ip http secure-server" not in low,"medium","HTTP management enabled without HTTPS."),("no shutdown" in low and "description" not in low,"low","Active interfaces should have descriptions.")]
+        for hit,sev,msg in checks:
+            if hit: findings.append({"device":name,"severity":sev,"finding":msg})
+        if (d.get("model") or d.get("type")) and str(d.get("model") or d.get("type")).lower() in ("router","switch","3560","2960") and not cfg:
+            findings.append({"device":name,"severity":"medium","finding":"Network device has no hardening configuration in spec."})
+    return {"findings":findings,"summary":{s:sum(1 for f in findings if f["severity"]==s) for s in ("high","medium","low")}}
+
+def failure_simulation(spec,failed_device):
+    adj=defaultdict(set)
+    for l in spec.get("links",[]):
+        if failed_device in (l.get("a"),l.get("b")): continue
+        adj[l["a"]].add(l["b"]);adj[l["b"]].add(l["a"])
+    names=[d["name"] for d in spec.get("devices",[]) if d["name"]!=failed_device]
+    seen=set();components=[]
+    for n in names:
+        if n in seen: continue
+        stack=[n];comp=[]
+        while stack:
+            u=stack.pop()
+            if u in seen: continue
+            seen.add(u);comp.append(u);stack.extend(adj[u]-seen)
+        components.append(sorted(comp))
+    return {"failed_device":failed_device,"components":components,"isolated_devices":[c[0] for c in components if len(c)==1],"network_partitioned":len(components)>1}
+
+def bill_of_materials(spec):
+    models=Counter(d.get("model") or d.get("type") or "unknown" for d in spec.get("devices",[]))
+    return {"devices":dict(models),"total_devices":len(spec.get("devices",[])),"links":len(spec.get("links",[])),"copper_cables":len(spec.get("links",[])),"notes":"Estimate only; verify port counts, optics, power, licenses, and spares before procurement."}
+
+def multivendor_export(spec):
+    cisco=export_configs(spec);mikrotik=[];fortigate=[];linux=[]
+    for d in spec.get("devices",[]):
+        if d.get("ip"):
+            mikrotik.append(f"# {d['name']}\n/ip address add address={d['ip']}/24 interface=ether1")
+            fortigate.append(f"# {d['name']}\nconfig system interface\n edit \"port1\"\n  set ip {d['ip']} 255.255.255.0\n next\nend")
+            linux.append(f"# {d['name']}\nip addr add {d['ip']}/24 dev eth0")
+    return {"cisco_ios":cisco,"mikrotik_routeros":"\n\n".join(mikrotik),"fortigate_fortios":"\n\n".join(fortigate),"linux":"\n\n".join(linux)}
+
+def wireless_design(options=None):
+    o=options or {};ssids=o.get("ssids",[{"name":"Corp","vlan":30},{"name":"Guest","vlan":70}])
+    return {"controller":o.get("controller","WLC-9800"),"ssids":ssids,"recommendations":["Use WPA3-Enterprise for corporate SSID","Isolate Guest VLAN with ACL","Plan AP placement by survey, not guesswork","Use 5 GHz/6 GHz capacity planning for dense areas"]}
+
+def auto_layout(spec):
+    import copy,math
+    out=copy.deepcopy(spec);devices=out.get("devices",[]);cols=max(1,math.ceil(math.sqrt(len(devices))))
+    for i,d in enumerate(devices): d["x"]=120+(i%cols)*220;d["y"]=120+(i//cols)*180
+    return out
+
+def image_extraction_guide():
+    return {"workflow":["Identify every device icon and label","Read IP/VLAN tables exactly","Trace each cable to both ports","Mark unreadable text as uncertain instead of guessing","Validate duplicate IPs, VLANs, gateways, and ports","Build only after validation passes"],"output_schema":{"devices":"name,type/model,x,y,ip,subnet,gateway,vlan,config","links":"a,a_port,b,b_port"}}

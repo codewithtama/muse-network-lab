@@ -3,7 +3,7 @@
 import json, os, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from network_lab import validate as enterprise_validate, analyze, report_markdown, render_svg, audit_file, ping_matrix, ping_matrix_markdown, service_template, routing_template, acl_template, nat_template, redundant_core_template, export_configs, render_drawio
+from network_lab import validate as enterprise_validate, analyze, report_markdown, render_svg, audit_file, ping_matrix, ping_matrix_markdown, service_template, routing_template, acl_template, nat_template, redundant_core_template, export_configs, render_drawio, subnet_plan, security_audit, failure_simulation, bill_of_materials, multivendor_export, wireless_design, auto_layout, image_extraction_guide
 
 ALIASES={"router":"2911","switch":"2960-24TT","pc":"PC-PT","server":"Server-PT","laptop":"Laptop-PT","hub":"Hub-PT"}
 TOOLS=[
@@ -23,6 +23,14 @@ TOOLS=[
  {"name":"generate_redundant_core","description":"Generate dual-core HSRP, STP, and EtherChannel configuration.","inputSchema":{"type":"object","properties":{"options":{"type":"object"}}}},
  {"name":"export_device_configs","description":"Export per-device configuration text, optionally to a folder.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"output_dir":{"type":"string"}},"required":["spec"]}},
  {"name":"render_topology_drawio","description":"Render a diagrams.net Draw.io topology file.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"title":{"type":"string"},"output_path":{"type":"string"}},"required":["spec"]}},
+ {"name":"plan_subnets","description":"VLSM subnet planner from host requirements.","inputSchema":{"type":"object","properties":{"base_network":{"type":"string"},"requirements":{"type":"array"}},"required":["base_network","requirements"]}},
+ {"name":"security_audit","description":"Audit topology configs for common network hardening issues.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"}},"required":["spec"]}},
+ {"name":"simulate_failure","description":"Simulate a device failure and detect network partitions.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"failed_device":{"type":"string"}},"required":["spec","failed_device"]}},
+ {"name":"bill_of_materials","description":"Generate a device/cable bill of materials estimate.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"}},"required":["spec"]}},
+ {"name":"export_multivendor","description":"Export Cisco, MikroTik, FortiGate, and Linux configuration starters.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"}},"required":["spec"]}},
+ {"name":"design_wireless","description":"Generate a wireless LAN design starter.","inputSchema":{"type":"object","properties":{"options":{"type":"object"}}}},
+ {"name":"auto_layout_topology","description":"Assign clean grid coordinates to topology devices.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"}},"required":["spec"]}},
+ {"name":"image_extraction_guide","description":"Return the topology-image extraction workflow and output schema.","inputSchema":{"type":"object","properties":{}}},
  {"name":"build_packet_tracer","description":"Build a Cisco Packet Tracer .pkt file from a JSON topology spec with devices and links.","inputSchema":{"type":"object","properties":{"spec":{"type":"object"},"output_path":{"type":"string"}},"required":["spec","output_path"]}},
 ]
 
@@ -106,6 +114,14 @@ def call_tool(name,args):
             for n,t in configs.items(): (out/f"{n}.txt").write_text(t)
             return {"output_dir":str(out),"files":len(configs)}
         return {"configs":configs}
+    if name=="plan_subnets": return subnet_plan(args["base_network"],args["requirements"])
+    if name=="security_audit": return security_audit(args["spec"])
+    if name=="simulate_failure": return failure_simulation(args["spec"],args["failed_device"])
+    if name=="bill_of_materials": return bill_of_materials(args["spec"])
+    if name=="export_multivendor": return multivendor_export(args["spec"])
+    if name=="design_wireless": return wireless_design(args.get("options"))
+    if name=="auto_layout_topology": return {"spec":auto_layout(args["spec"])}
+    if name=="image_extraction_guide": return image_extraction_guide()
     if name=="render_topology_drawio":
         text=render_drawio(args["spec"],args.get("title","Network Topology"))
         if args.get("output_path"):
@@ -127,7 +143,7 @@ def main():
         if mid is None: continue
         try:
             if method=="initialize":
-                result={"protocolVersion":msg.get("params",{}).get("protocolVersion","2025-03-26"),"capabilities":{"tools":{}},"serverInfo":{"name":"muse-network-lab","version":"2.1.0"}}
+                result={"protocolVersion":msg.get("params",{}).get("protocolVersion","2025-03-26"),"capabilities":{"tools":{}},"serverInfo":{"name":"muse-network-lab","version":"3.0.0"}}
             elif method=="ping": result={}
             elif method=="tools/list": result={"tools":TOOLS}
             elif method=="tools/call":

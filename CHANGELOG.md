@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+- VLSM subnet planner/IPAM.
+- Security hardening audit.
+- Device failure simulation and partition detection.
+- Bill of materials estimator.
+- Cisco/MikroTik/FortiGate/Linux multi-vendor export.
+- Wireless design starter, auto-layout, and image extraction guide.
+
 ## 2.1.0
 - Ping matrix generator.
 - DHCP and Packet Tracer service templates.

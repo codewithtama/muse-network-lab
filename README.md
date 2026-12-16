@@ -280,6 +280,14 @@ agy plugin uninstall muse-network-lab
 | `generate_redundant_core` | Dual-core HSRP, STP, and EtherChannel design |
 | `export_device_configs` | Export one config file per device |
 | `render_topology_drawio` | Export an editable diagrams.net topology |
+| `plan_subnets` | VLSM subnet planner/IPAM |
+| `security_audit` | Network hardening audit |
+| `simulate_failure` | Device failure and partition simulation |
+| `bill_of_materials` | Device/cable BOM estimate |
+| `export_multivendor` | Cisco/MikroTik/FortiGate/Linux config starters |
+| `design_wireless` | Wireless LAN design starter |
+| `auto_layout_topology` | Clean topology coordinates |
+| `image_extraction_guide` | Topology image extraction workflow |
 
 ## Topology Spec
 
