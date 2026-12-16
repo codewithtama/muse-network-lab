@@ -1,0 +1,11 @@
+services:
+  network-lab:
+    build: .
+    container_name: muse-network-lab
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8765
+      NETWORK_LAB_TOKEN: ${NETWORK_LAB_TOKEN:?set NETWORK_LAB_TOKEN}
+    ports:
+      - "127.0.0.1:8765:8765"

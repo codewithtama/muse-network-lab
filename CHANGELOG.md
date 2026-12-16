@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.1
+- Docker and VPS deployment files for the REST bridge.
+
 ## 3.1.0
 - REST bridge for Flutter/mobile clients.
 - Flutter Dart client example and integration guide.
